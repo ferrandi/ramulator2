@@ -84,22 +84,20 @@ target_include_directories(ramulator PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+# LiveTraceStreamer starts a std::thread; glibc < 2.34 keeps it in libpthread.
+find_package(Threads REQUIRED)
 target_link_libraries(
   ramulator
   PRIVATE fmt::fmt
   PRIVATE yaml-cpp::yaml-cpp
+  PRIVATE Threads::Threads
 )
 
-find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
-add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/legacy_catalog.inc"
-  COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/python"
-    ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/src/ramulator/bambu/generate_legacy_catalog.py"
-    "${CMAKE_CURRENT_BINARY_DIR}/legacy_catalog.inc"
-  DEPENDS src/ramulator/bambu/generate_legacy_catalog.py
-    python/ramulator/dram/spec.py python/ramulator/dram/ddr3.py
-    python/ramulator/dram/ddr4.py python/ramulator/dram/ddr5.py python/ramulator/dram/hbm2.py)
-target_sources(ramulator PRIVATE src/ramulator/bambu/legacy_config.cpp "${CMAKE_CURRENT_BINARY_DIR}/legacy_catalog.inc")
-target_include_directories(ramulator PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+# legacy_catalog.inc is versioned, so building needs no Python. After changing the
+# Python DRAM presets, regenerate it with
+#   PYTHONPATH=python python3 src/ramulator/bambu/generate_legacy_catalog.py src/ramulator/bambu/legacy_catalog.inc
+# tests/unit_tests/test_legacy_catalog.py checks that it is current.
+target_sources(ramulator PRIVATE src/ramulator/bambu/legacy_config.cpp src/ramulator/bambu/legacy_catalog.inc)
 add_subdirectory(src/ramulator)
 
 if(RAMULATOR_PYTHON_BINDINGS)

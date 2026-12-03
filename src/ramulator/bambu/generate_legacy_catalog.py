@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Build-time compatibility data from the pinned upstream DRAM definitions."""
+"""Compatibility data from the upstream Python DRAM definitions.
+
+Regenerate the versioned legacy_catalog.inc after changing the DRAM presets:
+  PYTHONPATH=python python3 src/ramulator/bambu/generate_legacy_catalog.py src/ramulator/bambu/legacy_catalog.inc
+"""
 import json
 import sys
 from pathlib import Path

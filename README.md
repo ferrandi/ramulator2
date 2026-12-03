@@ -114,7 +114,7 @@ You should see some example statistics being printed. You can head to Section 3 
 
 - A C++20 compiler, such as `g++-12` or `clang++-15`
 - CMake 3.15 or newer
-- Python 3.10 or newer at build time for compatibility data generation; Python development headers are needed only for bindings
+- Python 3.10 or newer, with development headers, only for the Python bindings (`RAMULATOR_PYTHON_BINDINGS=ON`)
 
 **Auto-fetched by CMake (no manual install):**
 
